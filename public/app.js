@@ -4,7 +4,6 @@ const input = document.querySelector("#messageInput");
 const sendButton = document.querySelector("#sendButton");
 const micButton = document.querySelector("#micButton");
 const settingsButton = document.querySelector("#settingsButton");
-const installButton = document.querySelector("#installButton");
 const settingsDialog = document.querySelector("#settingsDialog");
 const voiceToggle = document.querySelector("#voiceToggle");
 const voiceRate = document.querySelector("#voiceRate");
@@ -53,7 +52,6 @@ let googleCsrfToken = "";
 let startWakeRecognition = () => {};
 let stopWakeRecognition = () => {};
 let availableVoices = [];
-let installPrompt = null;
 const savedVoice = localStorage.getItem("jarvis-speech-voice") || "auto-male";
 const savedLanguage = localStorage.getItem("jarvis-language");
 if (savedLanguage === "te-IN" || savedLanguage === "en-US") {
@@ -205,38 +203,6 @@ function openConversation(id) {
   renderConversation();
   renderHistory();
 }
-
-function isInstalledApp() {
-  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-}
-
-if (isInstalledApp()) installButton.hidden = true;
-
-window.addEventListener("beforeinstallprompt", event => {
-  event.preventDefault();
-  installPrompt = event;
-  installButton.hidden = false;
-});
-
-window.addEventListener("appinstalled", () => {
-  installPrompt = null;
-  installButton.hidden = true;
-  wakeStatus.textContent = "JARVIS has been added to your home screen.";
-});
-
-installButton.addEventListener("click", async () => {
-  if (installPrompt) {
-    installPrompt.prompt();
-    const choice = await installPrompt.userChoice;
-    installPrompt = null;
-    if (choice.outcome === "accepted") installButton.hidden = true;
-    return;
-  }
-  const isAppleMobile = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  wakeStatus.textContent = isAppleMobile
-    ? "To install: tap Share in Safari, then Add to Home Screen."
-    : "To install: open your browser menu and tap Install app or Add to Home screen.";
-});
 
 function addMessage(role, content) {
   removeWelcome();
@@ -699,9 +665,3 @@ micButton.addEventListener("keydown", event => {
     micButton.click();
   }
 });
-
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register(appUrl("sw.js")).catch(() => {});
-  });
-}

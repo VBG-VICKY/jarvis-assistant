@@ -56,9 +56,6 @@ button { cursor: pointer; }
 }
 .icon-button:hover { border-color: var(--line); background: rgba(255,255,255,.03); color: var(--text); }
 .icon-button svg { width: 20px; fill: currentColor; }
-.install-button { min-height: 34px; margin-left: auto; margin-right: 8px; padding: 0 12px; border: 1px solid rgba(102,213,232,.24); border-radius: 18px; background: rgba(102,213,232,.06); color: #a8cbd1; font-size: 11px; }
-.install-button:hover { border-color: rgba(102,213,232,.55); background: rgba(102,213,232,.12); color: var(--cyan-bright); }
-.install-button[hidden] { display: none; }
 .wake-button { min-height: 34px; margin-left: auto; margin-right: 10px; padding: 0 12px; border: 1px solid rgba(102,213,232,.23); border-radius: 18px; background: rgba(102,213,232,.05); color: #9acbd4; font-size: 11px; }
 .wake-button:hover, .wake-button.active { border-color: rgba(102,213,232,.55); background: rgba(102,213,232,.12); color: var(--cyan-bright); }
 .wake-button:disabled { opacity: .45; cursor: not-allowed; }
@@ -177,7 +174,6 @@ dialog::backdrop { background: rgba(2,6,9,.72); backdrop-filter: blur(8px); }
   .brand-mark { width: 28px; height: 28px; }
   .brand h1 { font-size: 13px; letter-spacing: .2em; }
   .wake-button { min-height: 32px; margin-right: 5px; padding: 0 7px; font-size: 9px; }
-  .install-button { min-height: 32px; margin-right: 5px; padding: 0 7px; font-size: 9px; }
   .workspace { grid-template-columns: 1fr; }
   .sidebar { display: none; }
   .messages { padding: 12px 18px 120px; }
