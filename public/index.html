@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#080d13" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <title>JARVIS</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"><span></span></div>
+          <div>
+            <p class="eyebrow">PERSONAL SYSTEM</p>
+            <h1>JARVIS</h1>
+          </div>
+        </div>
+        <button id="installButton" class="install-button" type="button">Install JARVIS</button>
+        <button id="wakeButton" class="wake-button" type="button" aria-pressed="false">Enable wake mode</button>
+        <button id="settingsButton" class="icon-button" aria-label="Open settings" title="Settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5A3.5 3.5 0 1 0 12 8a3.5 3.5 0 0 0 0 7.5ZM19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V20h-2.6v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L7.6 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6v-2.6h.5a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1L9.4 6l.1.1A1.7 1.7 0 0 0 11.4 6a1.7 1.7 0 0 0 1-1.5V4h2.6v.5A1.7 1.7 0 0 0 16 6a1.7 1.7 0 0 0 1.9.3l.1-.1L19.8 8l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.5V14h-.5a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+        </button>
+      </header>
+
+      <section class="workspace">
+        <aside class="sidebar">
+          <button id="newChatButton" class="new-chat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            New conversation
+          </button>
+          <div class="history">
+            <p class="history-label">TODAY</p>
+            <button class="history-item active" id="activeHistory"><span></span>Personal assistant</button>
+          </div>
+          <div class="status-card">
+            <div class="status-dot"></div>
+            <div><strong>Systems online</strong><small>All services operational</small></div>
+          </div>
+        </aside>
+
+        <section class="conversation" aria-label="Conversation">
+          <div id="messages" class="messages">
+            <div class="welcome">
+              <div class="orb" aria-label="JARVIS is ready">
+                <div class="orb-core"></div>
+                <div class="orb-ring ring-one"></div>
+                <div class="orb-ring ring-two"></div>
+              </div>
+              <p class="welcome-kicker">JARVIS READY</p>
+              <h2>How can I help you?</h2>
+              <p class="welcome-copy">Ask me anything, plan your day, or start a conversation.</p>
+              <p class="platform-note">Screen-off “Hey Jarvis” needs the Android app and an active microphone service. This browser page cannot listen while the phone is locked.</p>
+              <p class="platform-note">Wake mode does not identify who is speaking. Anyone nearby may trigger it; don’t use it as a voice lock.</p>
+              <div class="suggestions">
+                <button data-prompt="Help me plan a productive day">Plan my day</button>
+                <button data-prompt="Explain a complex topic simply">Explain a topic</button>
+                <button data-prompt="Give me 5 ideas for a personal project">Brainstorm ideas</button>
+              </div>
+            </div>
+          </div>
+
+          <p id="wakeStatus" class="wake-status" aria-live="polite">Wake mode is off</p>
+          <form id="chatForm" class="composer">
+            <input id="imageInput" type="file" accept="image/*,video/*" hidden />
+            <button id="attachButton" type="button" class="mic-button" aria-label="Attach a photo or video" title="Attach photo or video">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <button id="micButton" type="button" class="mic-button" aria-label="Start voice input" title="Voice input">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm7-3a7 7 0 0 1-14 0M12 19v3"/></svg>
+            </button>
+            <textarea id="messageInput" rows="1" placeholder="Message JARVIS..." aria-label="Message JARVIS"></textarea>
+            <button id="shareButton" type="button" class="share-button" aria-label="Share caption or media" title="Share text, photo, or video to another app">Share</button>
+            <button id="sendButton" type="submit" class="send-button" aria-label="Send message">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 14-7-5 14-2-6-7-1Z"/></svg>
+            </button>
+          </form>
+          <p id="attachmentStatus" class="attachment-status" aria-live="polite"></p>
+        </section>
+      </section>
+    </main>
+
+    <dialog id="settingsDialog">
+      <div class="settings-card">
+        <div class="settings-head">
+          <div><p class="eyebrow">CONFIGURATION</p><h2>Settings</h2></div>
+          <button class="dialog-close" type="button" aria-label="Close">×</button>
+        </div>
+        <label>
+          Conversation language
+          <select id="languageSelect">
+            <option value="te-IN" selected>Telugu</option>
+            <option value="en-US">English</option>
+          </select>
+        </label>
+        <label>
+          Voice response
+          <select id="voiceToggle">
+            <option value="on">Enabled</option>
+            <option value="off">Disabled</option>
+          </select>
+        </label>
+        <label>
+          Spoken voice
+          <select id="voiceSelect">
+            <option value="auto-male">Prefer a male-sounding voice (if installed)</option>
+          </select>
+          <span id="voiceAvailability" class="integration-status" aria-live="polite">Uses voices installed in your browser or phone; availability varies by device.</span>
+        </label>
+        <label>
+          Speech speed
+          <input id="voiceRate" type="range" min="0.7" max="1.3" step="0.1" value="1" />
+        </label>
+        <section class="integration-section">
+          <p class="eyebrow">APP CONNECTIONS</p>
+          <p class="integration-status">WhatsApp, Instagram, and YouTube: share to the installed app for review; JARVIS does not sign in to these accounts.</p>
+          <p class="integration-status">Screen-off wake: requires the separate Android app; it is not installed from this web link.</p>
+          <p class="eyebrow">GOOGLE INTEGRATION</p>
+          <p id="googleStatus" class="integration-status" aria-live="polite">Checking Google connection…</p>
+          <p id="googleSetupHint" class="integration-status"></p>
+          <button id="googleConnect" class="settings-save integration-connect" type="button" disabled>Connect Gmail &amp; Calendar</button>
+          <form id="gmailForm" class="integration-form" hidden>
+            <h3>Send an email</h3>
+            <input name="to" type="email" placeholder="Recipient email" required />
+            <input name="subject" type="text" placeholder="Subject" required />
+            <textarea name="body" placeholder="Email message" rows="3" required></textarea>
+            <button class="settings-save" type="submit">Send with Gmail</button>
+          </form>
+          <form id="calendarForm" class="integration-form" hidden>
+            <h3>Create a calendar event</h3>
+            <input name="summary" type="text" placeholder="Event title" required />
+            <input name="start" type="datetime-local" required />
+            <input name="end" type="datetime-local" required />
+            <textarea name="description" placeholder="Details (optional)" rows="2"></textarea>
+            <button class="settings-save" type="submit">Add to Google Calendar</button>
+          </form>
+          <button id="googleDisconnect" class="integration-disconnect" type="button" hidden>Disconnect Google</button>
+        </section>
+        <button id="settingsDone" class="settings-save" type="button">Done</button>
+      </div>
+    </dialog>
+    <script src="app.js"></script>
+  </body>
+</html>
