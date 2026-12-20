@@ -27,7 +27,21 @@ const googleDisconnect = document.querySelector("#googleDisconnect");
 const settingsDone = document.querySelector("#settingsDone");
 const appBase = new URL("./", window.location.href);
 const appUrl = path => new URL(path.replace(/^\/+/, ""), appBase).toString();
+const HISTORY_KEY = "jarvis-chat-history-v1";
 
+function loadHistory() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    return Array.isArray(stored)
+      ? stored.filter(item => item && typeof item.id === "string" && Array.isArray(item.messages))
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+let conversations = loadHistory();
+let activeConversationId = "";
 let conversation = [];
 let listening = false;
 let attachedMedia = null;
@@ -113,6 +127,84 @@ function updateConnectivity() {
 window.addEventListener("online", updateConnectivity);
 window.addEventListener("offline", updateConnectivity);
 updateConnectivity();
+
+function createConversationId() {
+  return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function saveConversation() {
+  let current = conversations.find(item => item.id === activeConversationId);
+  if (!current) {
+    current = {
+      id: activeConversationId,
+      title: conversation.find(message => message.role === "user")?.content.slice(0, 42) || "New chat",
+      messages: [],
+      updatedAt: Date.now()
+    };
+    conversations.unshift(current);
+  }
+  current.messages = conversation;
+  current.title = conversation.find(message => message.role === "user")?.content.slice(0, 42) || current.title;
+  current.updatedAt = Date.now();
+  conversations = conversations
+    .sort((a, b) => b.updatedAt - a.updatedAt)
+    .slice(0, 30);
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(conversations));
+  } catch {
+    wakeStatus.textContent = "Could not save chat history on this device.";
+  }
+  renderHistory();
+}
+
+function renderHistory() {
+  const historyList = document.querySelector("#historyList");
+  historyList.replaceChildren();
+  for (const item of conversations) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `history-item${item.id === activeConversationId ? " active" : ""}`;
+    button.textContent = item.title || "New chat";
+    button.title = button.textContent;
+    button.addEventListener("click", () => openConversation(item.id));
+    historyList.appendChild(button);
+  }
+}
+
+function renderConversation() {
+  messagesEl.replaceChildren();
+  if (conversation.length === 0) {
+    messagesEl.innerHTML = `
+      <div class="welcome">
+        <div class="orb" aria-label="JARVIS is ready">
+          <div class="orb-core"></div><div class="orb-ring ring-one"></div><div class="orb-ring ring-two"></div>
+        </div>
+        <p class="welcome-kicker">JARVIS AI</p>
+        <h2>What can I help with?</h2>
+        <p class="welcome-copy">Ask a question or start with a suggestion.</p>
+        <p class="platform-note">AI answers require a configured online AI server.</p>
+        <div class="suggestions">
+          <button data-prompt="Help me plan my day">Plan my day</button>
+          <button data-prompt="Explain a complex topic simply">Explain a topic</button>
+          <button data-prompt="Give me ideas for a personal project">Brainstorm</button>
+        </div>
+      </div>`;
+    messagesEl.querySelectorAll("[data-prompt]").forEach(button => {
+      button.addEventListener("click", () => sendMessage(button.dataset.prompt));
+    });
+    return;
+  }
+  for (const message of conversation) addMessage(message.role, message.content);
+}
+
+function openConversation(id) {
+  const selected = conversations.find(item => item.id === id);
+  if (!selected) return;
+  activeConversationId = selected.id;
+  conversation = selected.messages;
+  renderConversation();
+  renderHistory();
+}
 
 function isInstalledApp() {
   return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
@@ -203,6 +295,7 @@ async function sendMessage(text) {
 
   addMessage("user", trimmed);
   conversation.push({ role: "user", content: trimmed });
+  saveConversation();
   input.value = "";
   input.style.height = "56px";
   sendButton.disabled = true;
@@ -215,6 +308,7 @@ async function sendMessage(text) {
       const reply = offlineReply(trimmed, languageSelect.value);
       responseBubble.textContent = reply;
       conversation.push({ role: "assistant", content: reply });
+      saveConversation();
       if (voiceToggle.value === "on" || wakeMode) speak(reply);
       return;
     }
@@ -227,6 +321,7 @@ async function sendMessage(text) {
     if (!response.ok) throw new Error(data.error || "The JARVIS AI server is not available for this install.");
     responseBubble.textContent = data.content;
     conversation.push({ role: "assistant", content: data.content });
+    saveConversation();
     if (voiceToggle.value === "on" || wakeMode) speak(data.content);
   } catch (error) {
     const errorMessage = `I couldn't connect. ${error.message}`;
@@ -348,27 +443,16 @@ shareButton.addEventListener("click", () => {
 });
 
 document.querySelector("#newChatButton").addEventListener("click", () => {
+  activeConversationId = createConversationId();
   conversation = [];
-  messagesEl.innerHTML = `
-    <div class="welcome">
-      <div class="orb" aria-label="JARVIS is ready">
-        <div class="orb-core"></div><div class="orb-ring ring-one"></div><div class="orb-ring ring-two"></div>
-      </div>
-      <p class="welcome-kicker">JARVIS READY</p>
-      <h2>How can I help you?</h2>
-      <p class="welcome-copy">Ask me anything, plan your day, or start a conversation.</p>
-      <p class="platform-note">Screen-off “Hey Jarvis” needs the Android app and an active microphone service. This browser page cannot listen while the phone is locked.</p>
-      <p class="platform-note">Wake mode does not identify who is speaking. Anyone nearby may trigger it; don’t use it as a voice lock.</p>
-      <div class="suggestions">
-        <button data-prompt="Help me plan a productive day">Plan my day</button>
-        <button data-prompt="Explain a complex topic simply">Explain a topic</button>
-        <button data-prompt="Give me 5 ideas for a personal project">Brainstorm ideas</button>
-      </div>
-    </div>`;
-  messagesEl.querySelectorAll("[data-prompt]").forEach(button => {
-    button.addEventListener("click", () => sendMessage(button.dataset.prompt));
-  });
+  renderConversation();
+  renderHistory();
 });
+
+activeConversationId = conversations[0]?.id || createConversationId();
+conversation = conversations.find(item => item.id === activeConversationId)?.messages || [];
+renderConversation();
+renderHistory();
 
 settingsButton.addEventListener("click", () => settingsDialog.showModal());
 settingsDialog.querySelector(".dialog-close").addEventListener("click", () => settingsDialog.close());

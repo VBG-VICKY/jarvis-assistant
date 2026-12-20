@@ -48,7 +48,7 @@ button { cursor: pointer; }
 }
 .brand-mark span { width: 14px; height: 14px; border: 2px solid var(--cyan); border-radius: 50%; box-shadow: 0 0 8px var(--cyan); }
 .eyebrow { margin: 0 0 2px; color: #718895; font-size: 8px; letter-spacing: .22em; }
-.brand h1 { margin: 0; font-size: 18px; letter-spacing: .26em; font-weight: 700; }
+.brand h1 { margin: 0; font-size: 18px; letter-spacing: .18em; font-weight: 700; }
 
 .icon-button {
   width: 38px; height: 38px; border: 1px solid transparent; border-radius: 8px;
@@ -63,8 +63,8 @@ button { cursor: pointer; }
 .wake-button:hover, .wake-button.active { border-color: rgba(102,213,232,.55); background: rgba(102,213,232,.12); color: var(--cyan-bright); }
 .wake-button:disabled { opacity: .45; cursor: not-allowed; }
 
-.workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: 238px minmax(0, 1fr); }
-.sidebar { border-right: 1px solid var(--line); padding: 20px 14px 14px; display: flex; flex-direction: column; }
+.workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: 260px minmax(0, 1fr); }
+.sidebar { border-right: 1px solid var(--line); padding: 20px 12px 14px; display: flex; flex-direction: column; background: rgba(13,19,27,.56); }
 .new-chat {
   height: 43px; border: 1px solid rgba(111, 164, 183, .16); border-radius: 7px;
   background: #111923; color: #cbd9df; display: flex; align-items: center; gap: 9px;
@@ -72,12 +72,13 @@ button { cursor: pointer; }
 }
 .new-chat:hover { border-color: rgba(102, 213, 232, .35); }
 .new-chat svg { width: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-.history { margin-top: 24px; flex: 1; }
+.history { margin-top: 24px; flex: 1; min-height: 0; overflow-y: auto; }
+.history-list { display: grid; gap: 3px; }
 .history-label { margin: 0 8px 8px; color: #596d78; font-size: 9px; letter-spacing: .15em; }
 .history-item {
-  width: 100%; height: 38px; border: 0; border-radius: 6px; background: transparent;
+  width: 100%; min-height: 38px; border: 0; border-radius: 6px; background: transparent;
   color: #899ba5; text-align: left; padding: 0 10px; display: flex; align-items: center; gap: 9px;
-  font-size: 12px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px;
 }
 .history-item.active { background: rgba(102, 213, 232, .055); color: #bbccd2; }
 .history-item span { width: 5px; height: 5px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 7px var(--cyan); }
